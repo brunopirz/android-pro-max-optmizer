@@ -73,10 +73,4 @@ Use this only on devices you own or are authorized to modify. Disabling system a
 
 ## Credits and license
 
-Derived from [cavaleiro-ai/android-optimizer](https://github.com/cavaleiro-ai/android-optimizer) (MIT). The upstream code was reviewed before use: no network access beyond the F-Droid index, no obfuscation, no remote execution. Changes in this fork:
-
-- `scripts/media-backup.py`: resumable media backup with verification and verified-only deletion.
-- `scripts/launch-bench.sh`: works without `awk` (missing on Android 8.1), flags suspicious sub-150 ms launches, and warns when dexopt is running.
-- New and expanded references: measuring correctly, low or dead battery devices, devices owned by someone else, authorization drops, and `devices.md` with models already tested.
-
 Licensed under the MIT License. See [LICENSE](LICENSE).
