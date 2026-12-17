@@ -1,0 +1,3 @@
+android-optimizer-log*.md
+*.log
+__pycache__/
