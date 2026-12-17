@@ -11,5 +11,9 @@
 ## TECTOY 5029Y (`TokyoPro`, fabricante TCL)
 - Android 10, patch 2022-12, MediaTek MT6762, 8 núcleos, **3,9 GB de RAM**, 110 GB.
 - Bootloader **bloqueado**. Shell com `sed`, `top -H -b` funcionando.
-- Chegou com carga ~25 constante e `system_server` em ~109% de CPU (dexopt e pouca RAM livre). Reiniciar sozinho não resolveu; esperar o dexopt terminar antes de medir.
+- A carga média de ~25 **é artefato** (24 threads `wdtk-*` em estado D): ignore. O problema real era um **perfil clonado (usuário 100, WhatsApp clonado)** cujo `gms` usava ~1,46 GB de RAM e 1 núcleo; ao removê-lo, a CPU do `gms` sumiu e a memória disponível subiu ~150 MB.
+- Depois de um reinício o dexopt precisa terminar antes de medir.
 - Teclados: SwiftKey (padrão) e Gboard (desativado).
+- Serviços Meta de fábrica (`com.facebook.appmanager`, `services`, `system`) desativados sem afetar o Instagram. OneDrive removido. Perfil clonado (usuário 100) removido.
+- iFood: maior consumo contínuo de CPU (~12%) e bateria (217 mAh no período). Nível 1 (`rare`) rendeu pouco; `force-stop` zerou a CPU.
+- Ranking de RAM antes da limpeza: Instagram ~420 MB, WhatsApp ~230, WhatsApp Business ~210, Spotify ~170, app Google ~320 (3 processos).

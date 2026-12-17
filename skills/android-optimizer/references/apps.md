@@ -22,6 +22,10 @@ Mostre a lista proposta em linguagem simples e peça aprovação antes. Use prim
 
 Apps desativados continuam ocupando armazenamento, e às vezes um processo continua rodando até o próximo reinício. O ganho de memória costuma ser pequeno: no caso real, 12 apps renderam cerca de 20 MB. Diga isso à pessoa.
 
+## Dica: ache o consumo real antes de propor a lista
+
+Ordene por uso, não por nome: `dumpsys cpuinfo` (CPU), `dumpsys meminfo` (RAM por processo), `dumpsys batterystats --charged` (mAh por UID, traduza com `pm list packages --uid <uid>`), `dumpsys jobscheduler` (jobs por app) e `pm list users` (perfis clonados: processos `u100_*`). Em um caso real o maior ganho foi remover um perfil clonado, e não desativar apps leves.
+
 ## Grupos
 
 - **Normalmente seguros:** demonstrações, impressão (se não usa), protetores de tela, papéis de parede animados, jogos e apps de operadora.

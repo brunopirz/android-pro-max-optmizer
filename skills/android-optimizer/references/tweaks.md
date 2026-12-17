@@ -71,6 +71,7 @@ Requer acesso à partição do sistema, então pertence às etapas de bootloader
 - **Pré-requisitos:** tela ligada e desbloqueada (`stay_on_while_plugged_in=3`, anotando o original), app já aberto uma vez e fora de telas de registro, e o aparelho sem `dexopt` rodando.
 - **Como saber se o dexopt terminou:** `top -H -b -n 1 -p $(pidof system_server)` sem a thread `BackgroundDexOp`, e `dumpsys power | grep dexopt` sem wakelock. Depois de reiniciar, isso pode levar de 10 a 30 minutos.
 - **Compare medianas de 3** e descarte "erro" e tempos abaixo de ~150 ms (não são aberturas a frio).
+- **Em MediaTek, ignore o `load average`** (threads `wdtk-*` em D inflam a média). Use `dumpsys cpuinfo` e a contagem de threads em D.
 - **Carga alta com CPU baixa** (`dumpsys cpuinfo`) indica espera de disco/memória, não falta de processador.
 - **`bg-dexopt-job`** falha em Android 8.x por permissão. Use em Android 9 ou mais novo.
 - **`speed-profile`** pode falhar em apps sem perfil (`could not be compiled`): ignore.

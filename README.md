@@ -27,7 +27,7 @@ A [Claude Code](https://claude.com/claude-code) skill that helps you speed up an
 | Device | Result |
 |---|---|
 | Moto G 5S (Android 8.1, 1.9 GB RAM) | 99 app cold start ~12.6 s to ~5 s; Instagram Lite ~14% faster; Settings unchanged. 42 pre-installed apps disabled and survived a reboot. |
-| TECTOY 5029Y (Android 10, 3.9 GB RAM) | **No measurable gain.** The bottleneck was memory pressure and Google Play Services, not the usual tweaks. Documented as a lesson instead of hidden. |
+| TECTOY 5029Y (Android 10, 3.9 GB RAM) | Launch times did not change measurably. The real wins came from finding the actual consumers: a cloned-apps profile whose Play Services used ~1.46 GB of RAM and a full CPU core (removed), and one food-delivery app using ~12% CPU in the background (stopped). The constant `load average` of ~25 turned out to be a MediaTek kernel artifact, not real load. Documented as lessons instead of hidden. |
 
 Lessons learned from real runs (USB drops, missing `awk` on Android 8.1, dexopt skewing measurements after a reboot, lock screen breaking benchmarks, and more) live in `skills/android-optimizer/references/lessons.md`.
 
