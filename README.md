@@ -67,13 +67,13 @@ python skills/android-optimizer/scripts/media-backup.py --serial <serial> --dest
 
 `--delete-verified` removes only files whose size matches the copy on your PC, and refuses to delete anything while some files are unverified. Verification compares paths and sizes, not checksums, so keep a second copy of anything important.
 
-### Mirror a cracked-screen phone on Linux
+### Mirror a cracked-screen phone
 
-```text
-./tools/espelhar-tela-linux.sh
-```
+Uses [scrcpy](https://github.com/Genymobile/scrcpy). Guides (in Portuguese):
 
-Uses [scrcpy](https://github.com/Genymobile/scrcpy). Guide (in Portuguese): [docs/espelhar-tela-linux.md](docs/espelhar-tela-linux.md).
+- Linux: `./tools/espelhar-tela-linux.sh` — [docs/espelhar-tela-linux.md](docs/espelhar-tela-linux.md)
+- Windows: [docs/espelhar-tela-windows.md](docs/espelhar-tela-windows.md)
+- macOS: [docs/espelhar-tela-mac.md](docs/espelhar-tela-mac.md)
 
 ## Safety and disclaimer
 
