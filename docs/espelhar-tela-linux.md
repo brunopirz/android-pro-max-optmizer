@@ -42,3 +42,31 @@ O script mostra a lista do `adb devices` antes de abrir:
 - O scrcpy dos pacotes `apt` e `snap` é antigo.
 
 Aproveite para fazer backup das fotos enquanto o aparelho ainda responde.
+
+## Ler QR code sem a câmera do telefone (com câmera quebrada)
+
+Se as câmeras do telefone não funcionam, o [ZBar](https://github.com/mchehab/zbar) lê o QR code pela **webcam do notebook**, e você cola o conteúdo no telefone pela janela do scrcpy.
+
+```bash
+# Debian/Ubuntu (X11)
+sudo apt install zbar-tools xclip
+
+# Wayland: troque xclip por wl-clipboard (comando wl-copy)
+sudo apt install zbar-tools wl-clipboard
+```
+
+Uso:
+
+```bash
+# X11
+zbarcam --raw -1 | xclip -selection clipboard
+
+# Wayland
+zbarcam --raw -1 | wl-copy
+```
+
+Mostre o QR code à webcam. Assim que for lido, clique no campo de texto dentro da janela do scrcpy e cole com `Ctrl+V`.
+
+Serve para Pix, links, senhas de Wi-Fi e qualquer texto que o QR carregue. **Não serve** quando o próprio app precisa enxergar o código com a câmera dele (ex.: login do WhatsApp Web, pareamento de alguns apps) — nesses casos, use outro celular com câmera.
+
+Para **reconhecimento facial** (desbloqueio, verificação de identidade em apps de banco, gov.br, 99 etc.) não há um substituto recomendado aqui: injetar a webcam do PC como câmera do celular é a mesma técnica usada para burlar verificação de identidade (liveness detection) e pode levar ao bloqueio da conta por suspeita de fraude, mesmo sendo você mesmo. As alternativas seguras são usar outro celular com câmera, falar com o suporte do app sobre verificação alternativa, ou trocar a câmera do aparelho.
