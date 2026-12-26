@@ -49,7 +49,9 @@ def main():
 
     files = {}
     for d in a.dirs:
-        r = adb("shell", f"find '{ROOT}/{d}' -type f -exec stat -c '%s|%n' {{}} + 2>/dev/null")
+        r = adb("shell", f"find '{ROOT}/{d}' -type f -print0 2>/dev/null | xargs -0 -r stat -c '%s|%n'")
+        if "Argument list too long" in r.stderr or r.returncode not in (0, 1):
+            sys.exit(f"Falha ao listar {d}: {r.stderr.strip()[:300]}")
         for line in r.stdout.splitlines():
             if "|" in line:
                 size, path = line.split("|", 1)
