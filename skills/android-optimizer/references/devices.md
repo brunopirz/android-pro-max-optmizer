@@ -2,7 +2,9 @@
 
 ## Moto G 5S (`montana`)
 - Android 8.1 (OPPS28), patch 2019-08, Snapdragon 430, 8 núcleos a 1,4 GHz, **1,9 GB de RAM**, 25 GB.
-- Bootloader **bloqueado**. Shell **sem `awk`**.
+- Shell **sem `awk`**.
+- Bootloader desbloqueável pelo site oficial da Motorola (XT1792 testado, sem root depois). O Android 8.1 original iniciou normalmente; o desbloqueio apaga os dados e desfaz a otimização.
+- LineageOS oficial encerrado (última versão 18.1); conferir de novo antes de recomendar ROM.
 - `bg-dexopt-job` falha (permissão). `top -n 1 -m N` não aceita `-b`.
 - Bloatware Motorola/Lenovo/operadora reversível com `pm disable-user` (42 pacotes desativados sem problemas). Manter: telefone, Play Store/Services, WebView, Chrome, câmera, NFC, qualcomm, serviços de rádio.
 - Resultado medido: 99 de ~12,6 s para ~5 s; Instagram Lite ~14% mais rápido; Configurações sem mudança.

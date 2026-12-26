@@ -54,6 +54,18 @@ Se não houver caminho oficial, diga isso e volte aos níveis sem desbloqueio. N
    - O aparelho costuma pedir confirmação na tela.
 6. Confira `unlocked: yes` ou equivalente.
 
+### Fastboot no Windows sem driver
+
+Se o aparelho aparece com erro no gerenciador de dispositivos (ou como "Fastboot ..." sem driver) e `fastboot devices` vem vazio:
+
+1. Instale **WinUSB** nele com o Zadig, baixado do projeto oficial (`pbatard/libwdi`). Não edite o `.inf` do driver do Google: a assinatura do catálogo deixa de valer e a instalação falha.
+2. Se continuar vazio, o Zadig pode ter gravado um GUID de interface aleatório, que o `fastboot` não procura. Como administrador, acrescente `{F72FE0D4-CBCB-407D-8814-9ED673D0DD6B}` ao valor `DeviceInterfaceGUIDs` em `Device Parameters` do aparelho no registro, e rode `pnputil /restart-device`.
+3. Encerre processos `fastboot.exe` presos em `< waiting for any device >`.
+
+### Motorola
+
+O `oem unlock <código>` pode pedir para ser rodado uma segunda vez antes de desbloquear. O site de desbloqueio pede o IMEI (`fastboot getvar imei`): não grave o IMEI, o código nem a chave em arquivos.
+
 Nunca bloqueie de novo com ROM personalizada instalada, porque isso pode impedir o aparelho de ligar. Só bloqueie após voltar ao sistema oficial completo.
 
 ## Recovery
