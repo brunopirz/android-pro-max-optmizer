@@ -48,6 +48,10 @@ Cada item aconteceu no caso real descrito em `docs/estudo-de-caso-moto-g-2014.md
 | Reiniciar aparelho com bateria morta | Desligou no reinício e voltou só no carregador de parede | Avise antes, use carregador de parede e cabo firme, nunca desconecte durante compilação |
 | Perfil do aparelho com nome de outra pessoa | Possível aparelho alheio | Pergunte uma vez de quem é e registre a resposta no log |
 | `awk` em script do aparelho | (já listado acima) | Use só `sed`, `grep`, `cut`, `tr` |
+| Câmera quebrada e pedido para usar a webcam do PC | Quase todas as ferramentas fazem o inverso; injetar a webcam como câmera do Android exige root e módulo frágil | Pergunte para que serve a câmera: muitas tarefas dá para fazer direto no PC. Não desbloqueie antes de saber |
+| Zadig instalou WinUSB e `fastboot devices` seguiu vazio | GUID de interface diferente do que o `fastboot` procura | Ver "Fastboot no Windows sem driver" em unlock-and-recovery.md |
+| Desbloqueio apagou o aparelho | A otimização anterior se perdeu e os apps sumiram | Guarde no log a lista exata de pacotes: ela permite reaplicar em minutos |
+| `find -exec stat {} +` em pasta com muitos arquivos | A listagem falhou em silêncio e o backup parecia vazio | Use `find -print0 \| xargs -0 -r stat` e trate o erro |
 
 ## Câmera
 
