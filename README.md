@@ -75,6 +75,10 @@ Uses [scrcpy](https://github.com/Genymobile/scrcpy). Guides (in Portuguese):
 - Windows: [docs/espelhar-tela-windows.md](docs/espelhar-tela-windows.md)
 - macOS: [docs/espelhar-tela-mac.md](docs/espelhar-tela-mac.md)
 
+### Use the laptop webcam as the phone camera
+
+For your own phone with a broken camera. Needs an unlocked bootloader and root; not yet tested on a device. Guide (in Portuguese): [docs/webcam-como-camera-linux.md](docs/webcam-como-camera-linux.md). Not for identity or liveness checks.
+
 ## Safety and disclaimer
 
 Use this only on devices you own or are authorized to modify. Disabling system apps, changing settings, unlocking the bootloader, or flashing a ROM can cause data loss, break apps (banking, carrier), void warranties, or leave a device unbootable. Back up first. You are responsible for what you run. Provided as is, with no warranty (see `LICENSE`).
