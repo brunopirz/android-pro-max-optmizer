@@ -14,12 +14,19 @@
 #   --video-dev <dev>       Dispositivo de webcam (padrao: /dev/video0)
 #   --size <LxA>            Resolucao da webcam (padrao: 1280x720)
 #   --fps <n>               Taxa de quadros (padrao: 30)
-#   --dns <ip[,ip2]>        DNS do gnirehtet (padrao: automatico do gnirehtet)
+#   --dns <ip[,ip2]>        DNS do gnirehtet (padrao: automatico; com --vpn-conf usa DNS do .conf)
+#   --vpn-conf <arquivo>    Isola SOMENTE o celular em ProtonVPN (WireGuard) via Docker,
+#                           sem precisar ligar a VPN no computador
 #   --no-webcam             Nao inicia MediaMTX, ffmpeg nem adb reverse tcp:8554
 #   --no-internet           Nao inicia gnirehtet
 #   --no-scrcpy             Nao abre a janela do scrcpy (fica rodando ate Ctrl+C)
 #   -h, --help              Mostra esta ajuda
 set -euo pipefail
+
+SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
+VPN_IMAGE="android-optimizer-gnirehtet-vpn:local"
+VPN_CONTAINER="android-optimizer-gnirehtet-vpn"
+VPN_BUILD_DIR="$SCRIPT_DIR/gnirehtet-vpn"
 
 SCRCPY_VER="5.2"
 SCRCPY_DIR="${SCRCPY_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/scrcpy/scrcpy-linux-x86_64-v${SCRCPY_VER}}"
@@ -38,13 +45,14 @@ VIDEO_DEV="${VIDEO_DEV:-/dev/video0}"
 VIDEO_SIZE="${VIDEO_SIZE:-1280x720}"
 VIDEO_FPS="${VIDEO_FPS:-30}"
 GNIREHTET_DNS="${GNIREHTET_DNS:-}"
+VPN_CONF="${VPN_CONF:-}"
 USE_WEBCAM=1
 USE_INTERNET=1
 USE_SCRCPY=1
 SCRCPY_ARGS=()
 
 usage() {
-    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -67,6 +75,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --dns)
             GNIREHTET_DNS="${2:-}"
+            shift 2
+            ;;
+        --vpn-conf)
+            VPN_CONF="${2:-}"
             shift 2
             ;;
         --no-webcam)
@@ -119,6 +131,13 @@ if [[ "$USE_INTERNET" -eq 1 && ( -z "$GNIREHTET" || ! -x "$GNIREHTET" ) ]]; then
     exit 1
 fi
 
+if [[ "$USE_INTERNET" -eq 1 && -n "$VPN_CONF" ]]; then
+    command -v docker >/dev/null 2>&1 || { echo "ERRO: docker nao encontrado (necessario para --vpn-conf)." >&2; exit 1; }
+    [[ -f "$VPN_CONF" ]] || { echo "ERRO: arquivo WireGuard '$VPN_CONF' nao encontrado." >&2; exit 1; }
+    VPN_CONF="$(readlink -f "$VPN_CONF")"
+    [[ -d "$VPN_BUILD_DIR" ]] || { echo "ERRO: pasta '$VPN_BUILD_DIR' nao encontrada." >&2; exit 1; }
+fi
+
 if [[ "$USE_WEBCAM" -eq 1 ]]; then
     command -v ffmpeg >/dev/null 2>&1 || { echo "ERRO: ffmpeg nao instalado." >&2; exit 1; }
     [[ -x "$MEDIAMTX" ]] || { echo "ERRO: mediamtx nao encontrado em $MEDIAMTX." >&2; exit 1; }
@@ -143,6 +162,8 @@ mkdir -p "$STATE_DIR"
 
 PIDS=()
 ADDED_RTSP_REVERSE=0
+STARTED_VPN_CONTAINER=0
+STARTED_GNIREHTET_CLIENT=0
 CLEANING=0
 
 port_open() {
@@ -179,6 +200,13 @@ cleanup() {
             kill -9 "$pid" 2>/dev/null || true
         fi
     done
+    if [[ "$STARTED_GNIREHTET_CLIENT" -eq 1 ]]; then
+        "$GNIREHTET" stop "$SERIAL" >/dev/null 2>&1 || true
+        "$ADB" -s "$SERIAL" reverse --remove localabstract:gnirehtet >/dev/null 2>&1 || true
+    fi
+    if [[ "$STARTED_VPN_CONTAINER" -eq 1 ]]; then
+        docker stop -t 2 "$VPN_CONTAINER" >/dev/null 2>&1 || true
+    fi
     if [[ "$ADDED_RTSP_REVERSE" -eq 1 ]]; then
         "$ADB" -s "$SERIAL" reverse --remove tcp:8554 >/dev/null 2>&1 || true
     fi
@@ -239,7 +267,65 @@ if [[ "$USE_WEBCAM" -eq 1 ]]; then
 fi
 
 if [[ "$USE_INTERNET" -eq 1 ]]; then
-    if port_open 127.0.0.1 31416; then
+    if [[ -n "$VPN_CONF" ]]; then
+        if ! docker image inspect "$VPN_IMAGE" >/dev/null 2>&1; then
+            echo "[*] Construindo imagem Docker local $VPN_IMAGE (uma unica vez)..."
+            docker build -t "$VPN_IMAGE" "$VPN_BUILD_DIR"
+        fi
+        # Extrai apenas DNS IPv4 do .conf se usuario nao especificou --dns
+        if [[ -z "$GNIREHTET_DNS" ]]; then
+            GNIREHTET_DNS="$(awk -F= '/^[[:space:]]*DNS[[:space:]]*=/{
+                val=substr($0, index($0,"=")+1);
+                gsub(/[[:space:]]/, "", val);
+                n=split(val, a, ",");
+                out="";
+                for (i=1; i<=n; i++) {
+                    if (a[i] ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) {
+                        out = (out == "" ? a[i] : out "," a[i]);
+                    }
+                }
+                print out;
+                exit;
+            }' "$VPN_CONF")"
+        fi
+        docker rm -f "$VPN_CONTAINER" >/dev/null 2>&1 || true
+        echo "[*] Iniciando relay gnirehtet isolado no ProtonVPN (container $VPN_CONTAINER)..."
+        docker run --rm --name "$VPN_CONTAINER" \
+            --cap-add=NET_ADMIN \
+            --device=/dev/net/tun \
+            --sysctl net.ipv4.conf.all.src_valid_mark=1 \
+            -p 127.0.0.1:31416:31416 \
+            -v "$VPN_CONF":/etc/wireguard/wg0.conf:ro \
+            -v "$GNIREHTET":/usr/local/bin/gnirehtet:ro \
+            "$VPN_IMAGE" >"$STATE_DIR/gnirehtet-vpn.log" 2>&1 &
+        STARTED_VPN_CONTAINER=1
+        ready=0
+        for _ in $(seq 1 40); do
+            if ! docker ps --format '{{.Names}}' | grep -qx "$VPN_CONTAINER"; then
+                echo "ERRO: container $VPN_CONTAINER encerrou ao iniciar. Veja $STATE_DIR/gnirehtet-vpn.log:" >&2
+                tail -n 20 "$STATE_DIR/gnirehtet-vpn.log" >&2 || true
+                exit 1
+            fi
+            if docker exec "$VPN_CONTAINER" sh -c 'ip link show wg0 >/dev/null 2>&1 && ss -tln | grep -q ":31416 "' >/dev/null 2>&1; then
+                ready=1
+                break
+            fi
+            sleep 0.25
+        done
+        if [[ "$ready" -ne 1 ]]; then
+            echo "ERRO: relay isolado nao ficou pronto a tempo. Veja $STATE_DIR/gnirehtet-vpn.log." >&2
+            exit 1
+        fi
+        echo "[*] Configurando tunel adb reverse localabstract:gnirehtet -> tcp:31416..."
+        "$GNIREHTET" tunnel "$SERIAL"
+        GNIREHTET_START_CMD=("$GNIREHTET" start "$SERIAL")
+        if [[ -n "$GNIREHTET_DNS" ]]; then
+            GNIREHTET_START_CMD+=(-d "$GNIREHTET_DNS")
+        fi
+        echo "[*] Conectando cliente gnirehtet no celular (DNS: ${GNIREHTET_DNS:-8.8.8.8})..."
+        "${GNIREHTET_START_CMD[@]}"
+        STARTED_GNIREHTET_CLIENT=1
+    elif port_open 127.0.0.1 31416; then
         echo "[i] Porta 127.0.0.1:31416 ja esta em uso; reaproveitando gnirehtet existente."
     else
         GNIREHTET_CMD=("$GNIREHTET" run "$SERIAL")
